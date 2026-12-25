@@ -1,0 +1,39 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ff7a00"><title>سريع - السايق</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:640px;background:#fff6ee;color:#231a14;font-family:Tahoma,sans-serif}
+header{background:#ff7a00;color:#fff;padding:14px 16px;font-size:22px;font-weight:700}main{padding:12px}
+input,.b{display:block;width:100%;font:inherit;border:1px solid #ffd9b5;border-radius:14px;padding:13px;margin:8px 0;background:#fff;text-align:center;text-decoration:none;color:inherit}
+.b{background:#ff7a00;border:0;color:#fff;font-weight:700}.alt{background:#ffe8d2;color:#a84300}
+.o{background:#fff;border-radius:16px;padding:12px;margin:10px 0;white-space:pre-line;overflow-wrap:anywhere}
+</style></head><body><header>سريع · طلبات السايق</header><main><p id="tm"></p><div id="app"></div></main>
+<script src="config.js"></script><script>const SESSION_KEY='saree_driver'</script><script src="supa.js"></script><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const say=t=>$('tm').textContent=t;
+function show(){
+  say('');
+  if(!ready())return say('قاعدة البيانات ما مربوطة. عبّي ملف config.js.');
+  if(!session){$('app').innerHTML='<input id="p" type="tel" placeholder="رقم الواتساب 07"><input id="w" type="password" placeholder="كلمة السر"><button class="b" data-t="login">دخول</button>';return}
+  $('app').innerHTML='<div id="list">جاري التحميل…</div><button class="b alt" data-t="out">تسجيل خروج</button>';load();
+}
+let seen=0;
+async function load(){
+  if(!session||!$('list'))return;
+  try{
+    if(!await api('rpc/is_driver','POST',{}))return say('حسابك بعده ما متوافق عليه.');
+    const list=(await api('orders?done=is.false&order=id.desc')).filter(o=>!o.driver||o.driver===session.uid);
+    const fresh=list.filter(o=>!o.driver).length;if(fresh>seen&&navigator.vibrate)navigator.vibrate(300);seen=fresh;
+    if(!$('list'))return;
+    $('list').innerHTML=list.map(o=>`<div class="o">${esc(o.body)}${o.driver?`<a class="b" href="tel:${esc(o.phone)}">اتصل بالزبون</a><button class="b alt" data-t="done" data-id="${o.id}">تم التوصيل</button>`:`<button class="b" data-t="take" data-id="${o.id}">استلم الطلب</button>`}</div>`).join('')||'<p>ماكو طلبات هسه.</p>';
+    say('');
+  }catch(e){say('ما كدرنا نحمل الطلبات. تأكد من النت.')}
+}
+const actions={
+  async login(){await signIn(mail($('p').value.trim()),$('w').value);show()},
+  async take(id){if(!await api('rpc/take_order','POST',{oid:+id}))alert('الطلب أخذه سايق غيرك.');await load()},
+  async done(id){await api('rpc/finish_order','POST',{oid:+id});await load()},
+  async out(){keep(null);show()}
+};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(!b)return;b.disabled=true;try{await actions[b.dataset.t](b.dataset.id)}catch(x){say(/invalid|credentials/i.test(x.message)?'الرقم أو كلمة السر غلط.':'صار خطأ، جرب مرة ثانية.')}b.disabled=false});
+setInterval(load,15000);show();
+</script></body></html>

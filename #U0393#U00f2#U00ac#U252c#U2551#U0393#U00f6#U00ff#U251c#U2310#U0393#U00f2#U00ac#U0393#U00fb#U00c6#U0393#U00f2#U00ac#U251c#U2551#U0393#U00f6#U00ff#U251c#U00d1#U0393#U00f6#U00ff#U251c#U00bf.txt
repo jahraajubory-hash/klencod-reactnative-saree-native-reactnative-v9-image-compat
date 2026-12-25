@@ -1,0 +1,8 @@
+1) supabase.com > New project.
+2) SQL Editor > الصق supabase.sql كله > Run.
+3) Authentication > Sign In / Providers > Email: طفّي Confirm email.
+4) Authentication > Users > Add user (إيميلك وكلمة سر قوية، وفعّل Auto Confirm).
+5) SQL Editor: insert into admins select id from auth.users where email = 'إيميلك';
+6) config.js: حط Project URL و anon key، و appLink = رابط موقعك/driver.html
+7) ارفع المجلد على app.netlify.com/drop.
+المدير: اكتب 4564 بالبحث. السايق: يقدم من "انضم" وبعد الموافقة يدخل driver.html.

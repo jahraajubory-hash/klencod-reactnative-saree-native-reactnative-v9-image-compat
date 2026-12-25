@@ -1,0 +1,7 @@
+{
+  "name": "Saree",
+  "displayName": "سريع",
+  "android": {
+    "packageName": "com.saree"
+  }
+}
